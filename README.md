@@ -6,7 +6,7 @@
 
 Programmatically create and prints universes with 🪐 POLYanets, 🌙 SOLoons, and ☄️ COMETHs using Java.
 
-## Challenge Features
+## Features
 
 - **Phase 1**: X pattern Galaxy with POLYanets
 - **Phase 2**: Read goal from api and print it using the api
@@ -67,26 +67,29 @@ This will read the goal from the API and print it, then create the specified cel
 
 #### Reset
 
-This will delete all the POLYanets from the galaxy. Be carefully it's a heavy operation
+This will delete all the celestial bodies from the galaxy. Be careful, it's a heavy operation.
 
 ```bash
-# Run Reset
+# Reset Phase 1 (deletes POLYanets from Phase 1)
 ./gradlew runResetPhase1
+
+# Reset Phase 2 (deletes all celestial bodies from Phase 2)
 ./gradlew runResetPhase2
 ```
 
-## Design patterns
+## Design Patterns
 
-- **Strategy Pattern**: Used for different astral bodies API request body construction.
-- **Decorator Pattern**: `MegaverseAsyncDecoratorApiClient` decorates the `MegaverseApiClient` to provide asynchronous behavior.
-- **Factory Method**: Potentially used for creating different types of celestial bodies.
-- **Redirect Cache**: Simple redirect cache to save request with permanent redirects.
-- **Retry**: Simple retry implementation in api calls.
+- **Strategy**: Used for different astral bodies API request body construction.
+- **Decorator**: `MegaverseAsyncDecoratorApiClient` decorates the `MegaverseApiClient` to provide asynchronous behavior.
+- **Abstract Factory**: Used for creating different types of celestial bodies based on the goal map.
+- **Redirect Cache**: Simple redirect cache to save requests with permanent redirects.
+- **Retry**: Simple retry implementation in API calls.
 
 ## Performance Features
 
-- **Asynchronous API Calls**: The `MegaverseAsyncDecoratorApiClient` allows for non-blocking API requests, improving overall performance by not waiting for each individual API call to complete before sending the next one. This is crucial when dealing with a large number of celestial bodies.
-- **Batch Processing**: Although not explicitly implemented as a batching mechanism, the asynchronous nature allows for a form of concurrent processing of multiple requests.
+- **Asynchronous API Calls**: The `MegaverseAsyncDecoratorApiClient` allows for non-blocking API requests. In theory, this should increase API operations performance; however, due to the number of `TooManyRequest` responses, a more thorough benchmark should be conducted.
+- **Galaxy Implementation**: The galaxy is implemented as a `Set` instead of other valid implementations like a `HashTable`. This choice is made because direct access by index is not needed, only add operations (O(1)) or unsorted traversal (O(n)). A `Set` consumes less memory compared to other data structures when direct indexing is not a requirement.
+- **Traces**: Still there to see easily the code workflow, they affect to the performance and should be handled properly with logs.
 
 ## Troubleshooting
 
