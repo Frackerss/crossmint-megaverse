@@ -17,7 +17,7 @@ public class GalaxyEmptyFactory implements GalaxyFactory {
     }
 
     @Override
-    public Galaxy build() {
-        return new Galaxy(new GalaxyCoordinate(10, 10));
+    public Galaxy build(int rowSize, int columnSize) {
+        return new Galaxy(new GalaxyCoordinate(rowSize, columnSize));
     }
 }

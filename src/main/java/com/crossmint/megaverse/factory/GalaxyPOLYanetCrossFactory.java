@@ -14,12 +14,12 @@ public class GalaxyPOLYanetCrossFactory implements GalaxyFactory {
     }
 
     @Override
-    public Galaxy build() {
-        Galaxy galaxy = new Galaxy(new GalaxyCoordinate(10, 10));
+    public Galaxy build(int rowSize, int columnSize) {
+        Galaxy galaxy = new Galaxy(new GalaxyCoordinate(rowSize, columnSize));
         IntStream.rangeClosed(2, 8)
                 .forEach(i -> {
                     galaxy.add(new POLYanet(new GalaxyCoordinate(i, i)));
-                    galaxy.add(new POLYanet(new GalaxyCoordinate(i, 10 - i)));
+                    galaxy.add(new POLYanet(new GalaxyCoordinate(i, rowSize - i)));
                 });
         return galaxy;
     }

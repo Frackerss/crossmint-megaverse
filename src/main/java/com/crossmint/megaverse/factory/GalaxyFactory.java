@@ -4,5 +4,5 @@ import com.crossmint.megaverse.domain.Galaxy;
 
 public interface GalaxyFactory {
 
-    Galaxy build();
+    Galaxy build(int rowSize, int columnSize);
 }

@@ -1,5 +1,6 @@
 package com.crossmint.megaverse.printer.api;
 
+import com.crossmint.megaverse.client.MegaverseException;
 import com.crossmint.megaverse.domain.AstralObject;
 import com.crossmint.megaverse.domain.Galaxy;
 import com.crossmint.megaverse.domain.GalaxyCoordinate;
@@ -11,19 +12,17 @@ public class GalaxyApiClientPrinter implements GalaxyPrinter {
 
     private final String BASE_URL;
     private final String candidateId;
-    private final ApiClient apiClient;
+    private final MegaverseApiClient megaverseApiClient;
 
     public GalaxyApiClientPrinter() {
-        this.apiClient = new ApiClient();
+        this.megaverseApiClient = new MegaverseApiClient();
         this.candidateId = System.getenv("CANDIDATE_ID");
         if (this.candidateId == null || this.candidateId.isBlank()) {
-            System.err.println("Error: CANDIDATE_ID environment variable not set.");
-            System.exit(1);
+            throw new MegaverseException("CANDIDATE_ID environment variable not set.");
         }
         this.BASE_URL = System.getenv("MEGAVERSE_API_URL");
         if (this.BASE_URL == null || this.BASE_URL.isBlank()) {
-            System.err.println("Error: MEGAVERSE_API_URL environment variable not set.");
-            System.exit(1);
+            throw new MegaverseException("MEGAVERSE_API_URL environment variable not set.");
         }
     }
 
@@ -41,7 +40,7 @@ public class GalaxyApiClientPrinter implements GalaxyPrinter {
         AstralObjectRequest requestDto = new AstralObjectRequest(
                 object,
                 this.candidateId);
-        apiClient.call(action, endpoint, requestDto.toJson());
+        megaverseApiClient.call(action, endpoint, requestDto.toJson());
     }
 
     @Override

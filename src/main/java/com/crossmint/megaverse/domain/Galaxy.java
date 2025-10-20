@@ -6,6 +6,7 @@ import java.util.Comparator;
 import java.util.Set;
 import java.util.TreeSet;
 
+@Getter
 public class Galaxy {
 
     private final GalaxyCoordinate endOfSpace;
@@ -14,7 +15,6 @@ public class Galaxy {
         this.endOfSpace = endOfSpace;
     }
 
-    @Getter
     private final Set<AstralObject> astralObjects = new TreeSet<>(
             Comparator.comparing(AstralObject::getGalaxyCoordinate,
                     Comparator.comparingInt(GalaxyCoordinate::row)
@@ -22,10 +22,6 @@ public class Galaxy {
 
     public void add(AstralObject astralObject) {
         astralObjects.add(astralObject);
-    }
-
-    public GalaxyCoordinate getEndOfSpace() {
-        return endOfSpace;
     }
 
 }
