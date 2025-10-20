@@ -1,9 +1,9 @@
-package com.crossmint.megaverse.printer.api;
+package com.crossmint.megaverse.service.api;
 
 import com.crossmint.megaverse.exception.MegaverseException;
 import com.crossmint.megaverse.domain.*;
-import com.crossmint.megaverse.printer.GalaxyPrinter;
-import com.crossmint.megaverse.printer.api.request.RequestStrategyFactory;
+import com.crossmint.megaverse.service.GalaxyPrinter;
+import com.crossmint.megaverse.service.api.request.RequestStrategyFactory;
 
 public class GalaxyApiClientPrinter implements GalaxyPrinter {
 

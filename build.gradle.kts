@@ -5,20 +5,17 @@ plugins {
 }
 
 group = "org.crossmint.megaverse"
-version = "1.0-SNAPSHOT"
+version = "2.0-SNAPSHOT"
 
 repositories {
     mavenCentral()
 }
 
-// The mainClassName is not needed anymore as we have specific tasks
-// application {
-//     mainClass.set("com.crossmint.megaverse.Main")
-// }
-
 dependencies {
     compileOnly("org.projectlombok:lombok:1.18.30")
     annotationProcessor("org.projectlombok:lombok:1.18.30")
+
+    implementation("com.fasterxml.jackson.core:jackson-databind:2.17.0")
 
     testImplementation(platform("org.junit:junit-bom:5.10.0"))
     testImplementation("org.junit.jupiter:junit-jupiter")
@@ -41,4 +38,18 @@ tasks.register<JavaExec>("runResetPhase1") {
     description = "Runs the Reset of the Phase1 execution"
     classpath = sourceSets.main.get().runtimeClasspath
     mainClass.set("com.crossmint.megaverse.app.ResetPhase1")
+}
+
+tasks.register<JavaExec>("runPhase2") {
+    group = "Execution"
+    description = "Runs the Phase2 execution"
+    classpath = sourceSets.main.get().runtimeClasspath
+    mainClass.set("com.crossmint.megaverse.app.Phase2")
+}
+
+tasks.register<JavaExec>("runResetPhase2") {
+    group = "Execution"
+    description = "Runs the Reset of the Phase2 execution"
+    classpath = sourceSets.main.get().runtimeClasspath
+    mainClass.set("com.crossmint.megaverse.app.ResetPhase2")
 }

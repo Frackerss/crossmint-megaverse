@@ -1,4 +1,4 @@
-package com.crossmint.megaverse.printer.api.request;
+package com.crossmint.megaverse.service.api.request;
 
 import com.crossmint.megaverse.domain.ComETH;
 

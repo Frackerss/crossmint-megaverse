@@ -1,4 +1,4 @@
-package com.crossmint.megaverse.printer;
+package com.crossmint.megaverse.service;
 
 import com.crossmint.megaverse.domain.Galaxy;
 

@@ -1,4 +1,4 @@
-package com.crossmint.megaverse.printer.api;
+package com.crossmint.megaverse.service.api;
 
 import com.crossmint.megaverse.exception.MegaverseApiClientException;
 
@@ -14,21 +14,21 @@ public class MegaverseApiClient {
     private static final Duration TIMEOUT = Duration.ofSeconds(10);
     private static final int MAX_RETRIES = 5;
 
+
     public MegaverseApiClient() {
-        this.httpClient = HttpClient.newBuilder()
+        httpClient = HttpClient.newBuilder()
                 .connectTimeout(TIMEOUT)
                 .build();
     }
 
-    public void call(String method, String endpoint, String jsonBody) {
-        callWithRetries(method, endpoint, jsonBody, MAX_RETRIES);
+    public String call(String method, String endpoint, String jsonBody) {
+        return callWithRetries(method, endpoint, jsonBody, MAX_RETRIES);
     }
 
-    private void callWithRetries(String method, String endpoint, String jsonBody, int retriesLeft) {
+    private String callWithRetries(String method, String endpoint, String jsonBody, int retriesLeft) {
         if (retriesLeft == 0) {
             throw new MegaverseApiClientException("Max retries exceeded for request: " + method + " " + endpoint);
         }
-
         try {
             HttpRequest request = HttpRequest.newBuilder()
                     .uri(URI.create(endpoint))
@@ -37,24 +37,27 @@ public class MegaverseApiClient {
                     .timeout(TIMEOUT)
                     .build();
 
-            System.out.println(">> " + method + " " + endpoint);
+            System.out.println(">> " + method + " " + endpoint + " " + jsonBody);
 
             HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
 
             switch (response.statusCode()) {
-                case 200, 201 -> System.out.println("<< HTTP OK: " + response.body());
+                case 200, 201 -> {
+                    System.out.println("<< HTTP OK: " + response.body());
+                    return response.body();
+                }
                 case 308 -> { // Permanent Redirect
                     String newLocation = response.headers().firstValue("location")
                             .orElseThrow(() -> new MegaverseApiClientException(
                                     "HTTP 308 redirect response without Location header."));
                     System.out.println("-- Redirecting to: " + newLocation);
-                    callWithRetries(method, newLocation, jsonBody, retriesLeft - 1);
+                    return callWithRetries(method, newLocation, jsonBody, retriesLeft - 1);
                 }
                 case 429 -> { // Too Many Requests
                     long waitTime = (long) Math.pow(2, MAX_RETRIES - retriesLeft) * 1000; // Exponential backoff
                     System.out.println("-- Rate limited. Retrying in " + waitTime + "ms...");
                     Thread.sleep(waitTime);
-                    callWithRetries(method, endpoint, jsonBody, retriesLeft - 1);
+                    return callWithRetries(method, endpoint, jsonBody, retriesLeft - 1);
                 }
                 default -> throw new MegaverseApiClientException(
                         "HTTP Error: " + response.statusCode() + " - " + response.body());
