@@ -1,4 +1,4 @@
-package com.crossmint.megaverse.factory;
+package com.crossmint.megaverse.service;
 
 import com.crossmint.megaverse.domain.Galaxy;
 import com.crossmint.megaverse.domain.GalaxyCoordinate;
@@ -7,7 +7,7 @@ import com.crossmint.megaverse.service.api.GalaxyApiClientReader;
 
 import java.util.stream.IntStream;
 
-public class GalaxyBuilder {
+public class GalaxyFactory {
 
     public Galaxy buildEmptyGalaxy(int rowSize, int columnSize) {
         return new Galaxy(new GalaxyCoordinate(rowSize, columnSize));

@@ -1,10 +1,8 @@
 package com.crossmint.megaverse.service.api;
 
-import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
-import java.util.stream.Stream;
 
 public class MegaverseAsyncDecoratorApiClient implements MegaverseApiClientInterface {
 
