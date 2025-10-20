@@ -11,5 +11,4 @@ public abstract class AstralObject {
         this.galaxyCoordinate = galaxyCoordinate;
     }
 
-    public abstract String endpoint();
 }

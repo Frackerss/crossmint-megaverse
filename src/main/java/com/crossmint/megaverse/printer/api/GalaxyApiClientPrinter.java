@@ -1,12 +1,9 @@
 package com.crossmint.megaverse.printer.api;
 
-import com.crossmint.megaverse.client.MegaverseException;
-import com.crossmint.megaverse.domain.AstralObject;
-import com.crossmint.megaverse.domain.Galaxy;
-import com.crossmint.megaverse.domain.GalaxyCoordinate;
-import com.crossmint.megaverse.domain.POLYanet;
+import com.crossmint.megaverse.exception.MegaverseException;
+import com.crossmint.megaverse.domain.*;
 import com.crossmint.megaverse.printer.GalaxyPrinter;
-import com.crossmint.megaverse.printer.api.dto.AstralObjectRequest;
+import com.crossmint.megaverse.printer.api.request.RequestStrategyFactory;
 
 public class GalaxyApiClientPrinter implements GalaxyPrinter {
 
@@ -16,31 +13,31 @@ public class GalaxyApiClientPrinter implements GalaxyPrinter {
 
     public GalaxyApiClientPrinter() {
         this.megaverseApiClient = new MegaverseApiClient();
-        this.candidateId = System.getenv("CANDIDATE_ID");
-        if (this.candidateId == null || this.candidateId.isBlank()) {
-            throw new MegaverseException("CANDIDATE_ID environment variable not set.");
+        this.candidateId = getEnvVariable("CANDIDATE_ID");
+        this.BASE_URL = getEnvVariable("MEGAVERSE_API_URL");
+    }
+
+    private String getEnvVariable(String name) {
+        String value = System.getenv(name);
+        if (value == null || value.isBlank()) {
+            throw new MegaverseException(name + " environment variable not set.");
         }
-        this.BASE_URL = System.getenv("MEGAVERSE_API_URL");
-        if (this.BASE_URL == null || this.BASE_URL.isBlank()) {
-            throw new MegaverseException("MEGAVERSE_API_URL environment variable not set.");
-        }
+        return value;
     }
 
-    public void generate(AstralObject object) {
-        execute("POST", object);
+    public <A extends AstralObject> void generate(A astralObject) {
+        execute("POST", astralObject);
     }
 
-    public void delete(AstralObject object) {
-        execute("DELETE", object);
+    public <A extends AstralObject> void delete(A astralObject) {
+        execute("DELETE", astralObject);
     }
 
 
-    private void execute(String action, AstralObject object) {
-        String endpoint = BASE_URL + "/" + object.endpoint();
-        AstralObjectRequest requestDto = new AstralObjectRequest(
-                object,
-                this.candidateId);
-        megaverseApiClient.call(action, endpoint, requestDto.toJson());
+    private <A extends AstralObject> void execute(String action, A astralObject) {
+        String endpoint = BASE_URL + RequestStrategyFactory.getEndpointPath(astralObject);
+        String request = RequestStrategyFactory.toJsonString(astralObject, this.candidateId);
+        megaverseApiClient.call(action, endpoint, request);
     }
 
     @Override
@@ -55,7 +52,10 @@ public class GalaxyApiClientPrinter implements GalaxyPrinter {
 
         for (int row = 0; row <= finalRow; row++) {
             for (int column = 0; column <= finalColumn; column++) {
-                delete(new POLYanet(new GalaxyCoordinate(row, column)));
+                GalaxyCoordinate coordinate = new GalaxyCoordinate(row, column);
+                delete(new POLYanet(coordinate));
+                delete(new SOLoon(coordinate, SOLoonColor.BLUE));
+                delete(new ComETH(coordinate, ComETHDirection.UP));
             }
         }
     }

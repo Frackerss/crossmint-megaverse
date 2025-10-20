@@ -1,4 +1,4 @@
-package com.crossmint.megaverse.client;
+package com.crossmint.megaverse.exception;
 
 public class MegaverseApiClientException extends MegaverseException {
     public MegaverseApiClientException(String message) {

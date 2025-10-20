@@ -6,9 +6,4 @@ public class POLYanet extends AstralObject {
         super(galaxyCoordinate);
     }
 
-    @Override
-    public String endpoint() {
-        return "polyanets";
-    }
-
 }

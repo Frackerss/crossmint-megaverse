@@ -1,6 +1,6 @@
 package com.crossmint.megaverse.printer.api;
 
-import com.crossmint.megaverse.client.MegaverseApiClientException;
+import com.crossmint.megaverse.exception.MegaverseApiClientException;
 
 import java.net.URI;
 import java.net.http.HttpClient;
