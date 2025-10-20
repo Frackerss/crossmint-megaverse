@@ -28,16 +28,18 @@ cd megaverse-creator
 
 ### Configuration
 
-Before running the application, you need to set your `CANDIDATE_ID` as an environment variable.
+Before running the application, you need to set your `CANDIDATE_ID` AND `MEGAVERSE_API_URL` as an environment variable.
 
 **For Windows (PowerShell):**
 ```powershell
 $env:CANDIDATE_ID="your_candidate_id"
+$env:MEGAVERSE_API_URL="https://challenge.crossmint.io/api"
 ```
 
 **For Linux/macOS:**
 ```bash
 export CANDIDATE_ID="your_candidate_id"
+export MEGAVERSE_API_URL="https://challenge.crossmint.io/api"
 ```
 *Replace `"your_candidate_id"` with the actual ID you received for the challenge.*
 

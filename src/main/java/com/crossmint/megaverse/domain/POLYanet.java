@@ -1,4 +1,4 @@
-package com.crossmint.megaverse.model;
+package com.crossmint.megaverse.domain;
 
 public class POLYanet extends AstralObject {
 

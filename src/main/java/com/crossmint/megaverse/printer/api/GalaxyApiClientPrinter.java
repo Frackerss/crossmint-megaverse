@@ -1,0 +1,64 @@
+package com.crossmint.megaverse.printer.api;
+
+import com.crossmint.megaverse.domain.AstralObject;
+import com.crossmint.megaverse.domain.Galaxy;
+import com.crossmint.megaverse.domain.GalaxyCoordinate;
+import com.crossmint.megaverse.domain.POLYanet;
+import com.crossmint.megaverse.printer.GalaxyPrinter;
+import com.crossmint.megaverse.printer.api.dto.AstralObjectRequest;
+
+public class GalaxyApiClientPrinter implements GalaxyPrinter {
+
+    private final String BASE_URL;
+    private final String candidateId;
+    private final ApiClient apiClient;
+
+    public GalaxyApiClientPrinter() {
+        this.apiClient = new ApiClient();
+        this.candidateId = System.getenv("CANDIDATE_ID");
+        if (this.candidateId == null || this.candidateId.isBlank()) {
+            System.err.println("Error: CANDIDATE_ID environment variable not set.");
+            System.exit(1);
+        }
+        this.BASE_URL = System.getenv("MEGAVERSE_API_URL");
+        if (this.BASE_URL == null || this.BASE_URL.isBlank()) {
+            System.err.println("Error: MEGAVERSE_API_URL environment variable not set.");
+            System.exit(1);
+        }
+    }
+
+    public void generate(AstralObject object) {
+        execute("POST", object);
+    }
+
+    public void delete(AstralObject object) {
+        execute("DELETE", object);
+    }
+
+
+    private void execute(String action, AstralObject object) {
+        String endpoint = BASE_URL + "/" + object.endpoint();
+        AstralObjectRequest requestDto = new AstralObjectRequest(
+                object,
+                this.candidateId);
+        apiClient.call(action, endpoint, requestDto.toJson());
+    }
+
+    @Override
+    public void print(Galaxy galaxy) {
+        galaxy.getAstralObjects().forEach(this::generate);
+    }
+
+    @Override
+    public void reset(Galaxy galaxy) {
+        int finalRow = galaxy.getEndOfSpace().row();
+        int finalColumn = galaxy.getEndOfSpace().column();
+
+        for (int row = 0; row <= finalRow; row++) {
+            for (int column = 0; column <= finalColumn; column++) {
+                delete(new POLYanet(new GalaxyCoordinate(row, column)));
+            }
+        }
+    }
+
+}

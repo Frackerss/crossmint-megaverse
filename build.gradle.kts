@@ -33,12 +33,12 @@ tasks.register<JavaExec>("runPhase1") {
     group = "Execution"
     description = "Runs the Phase1 execution"
     classpath = sourceSets.main.get().runtimeClasspath
-    mainClass.set("com.crossmint.megaverse.Phase1")
+    mainClass.set("com.crossmint.megaverse.app.Phase1")
 }
 
 tasks.register<JavaExec>("runResetPhase1") {
     group = "Execution"
     description = "Runs the Reset of the Phase1 execution"
     classpath = sourceSets.main.get().runtimeClasspath
-    mainClass.set("com.crossmint.megaverse.ResetPhase1")
+    mainClass.set("com.crossmint.megaverse.app.ResetPhase1")
 }
