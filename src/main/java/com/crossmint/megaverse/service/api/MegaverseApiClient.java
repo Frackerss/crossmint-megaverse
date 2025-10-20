@@ -9,12 +9,18 @@ import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
-public class MegaverseApiClient {
+public class MegaverseApiClient implements MegaverseApiClientInterface {
 
     private final HttpClient httpClient;
     private static final Duration TIMEOUT = Duration.ofSeconds(10);
     private static final int MAX_RETRIES = 5;
+    private static final int WAIT_TIME_BACKOFF = 3;
+    private static final Pattern CANDIDATE_ID_PATTERN = Pattern.compile("(\"candidateId\" *: *\")([^\"]+)(\")");
+
+
     //Redirects Cache: Src URL -> Dst URL
     private final Map<String, String> redirectCache = new ConcurrentHashMap<>();
 
@@ -42,14 +48,15 @@ public class MegaverseApiClient {
                     .timeout(TIMEOUT)
                     .build();
 
+            String securedJsonBody = securedBody(jsonBody);
             System.out.println(">> " + method + " " + redirectedEndpoint + " Body: " +
-                    (jsonBody.length() > 100 ? jsonBody.substring(0, 100) + "..." : jsonBody));
+                    (securedJsonBody.length() > 100 ? securedJsonBody.substring(0, 100) + "..." : securedJsonBody));
 
             HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
 
             switch (response.statusCode()) {
                 case 200, 201 -> {
-                    System.out.println("<< HTTP OK: " + response.body());
+                    System.out.println("<< HTTP OK: " + securedBody(response.body()));
                     return response.body();
                 }
                 case 308 -> { // Permanent Redirect
@@ -62,7 +69,7 @@ public class MegaverseApiClient {
                     return callWithRetries(method, newLocation, jsonBody, retriesLeft - 1);
                 }
                 case 429 -> { // Too Many Requests
-                    long waitTime = (long) Math.pow(2, MAX_RETRIES - retriesLeft) * 1000; // Exponential backoff
+                    long waitTime = (long) Math.pow(WAIT_TIME_BACKOFF, MAX_RETRIES - retriesLeft) * 1000; // Exponential backoff
                     System.out.println("-- Rate limited. Retrying in " + waitTime + "ms...");
                     Thread.sleep(waitTime);
                     return callWithRetries(method, endpoint, jsonBody, retriesLeft - 1);
@@ -81,5 +88,16 @@ public class MegaverseApiClient {
         } catch (Exception e) {
             throw new MegaverseApiClientException("An unexpected error occurred during API call", e);
         }
+    }
+
+    private String securedBody(String originalBody) {
+        Matcher matcher = CANDIDATE_ID_PATTERN.matcher(originalBody);
+        if (matcher.find()) {
+            StringBuilder sb = new StringBuilder();
+            matcher.appendReplacement(sb, matcher.group(1) + matcher.group(2).substring(0, Math.min(matcher.group(2).length(), 8)) + "..." + matcher.group(3));
+            matcher.appendTail(sb);
+            return sb.toString();
+        }
+        return originalBody;
     }
 }

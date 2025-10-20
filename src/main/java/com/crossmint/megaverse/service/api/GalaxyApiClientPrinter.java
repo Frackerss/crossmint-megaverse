@@ -9,10 +9,10 @@ public class GalaxyApiClientPrinter implements GalaxyPrinter {
 
     private final String BASE_URL;
     private final String candidateId;
-    private final MegaverseApiClient megaverseApiClient;
+    private final MegaverseAsyncDecoratorApiClient megaverseApiClient;
 
     public GalaxyApiClientPrinter() {
-        this.megaverseApiClient = new MegaverseApiClient();
+        this.megaverseApiClient = new MegaverseAsyncDecoratorApiClient(new MegaverseApiClient());
         this.candidateId = getEnvVariable("CANDIDATE_ID");
         this.BASE_URL = getEnvVariable("MEGAVERSE_API_URL");
     }
@@ -43,6 +43,7 @@ public class GalaxyApiClientPrinter implements GalaxyPrinter {
     @Override
     public void print(Galaxy galaxy) {
         galaxy.getAstralObjects().forEach(this::generate);
+        megaverseApiClient.shutdown();
     }
 
     @Override
@@ -58,6 +59,7 @@ public class GalaxyApiClientPrinter implements GalaxyPrinter {
                 delete(new ComETH(coordinate, ComETHDirection.UP));
             }
         }
+        megaverseApiClient.shutdown();
     }
 
 }
