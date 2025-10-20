@@ -7,17 +7,21 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class MegaverseApiClient {
 
     private final HttpClient httpClient;
     private static final Duration TIMEOUT = Duration.ofSeconds(10);
     private static final int MAX_RETRIES = 5;
-
+    //Redirects Cache: Src URL -> Dst URL
+    private final Map<String, String> redirectCache = new ConcurrentHashMap<>();
 
     public MegaverseApiClient() {
         httpClient = HttpClient.newBuilder()
                 .connectTimeout(TIMEOUT)
+                .followRedirects(HttpClient.Redirect.NEVER) //Redirect manually handled for fun
                 .build();
     }
 
@@ -29,15 +33,17 @@ public class MegaverseApiClient {
         if (retriesLeft == 0) {
             throw new MegaverseApiClientException("Max retries exceeded for request: " + method + " " + endpoint);
         }
+        String redirectedEndpoint = redirectCache.getOrDefault(endpoint, endpoint);
         try {
             HttpRequest request = HttpRequest.newBuilder()
-                    .uri(URI.create(endpoint))
+                    .uri(URI.create(redirectedEndpoint))
                     .header("Content-Type", "application/json")
                     .method(method.toUpperCase(), HttpRequest.BodyPublishers.ofString(jsonBody))
                     .timeout(TIMEOUT)
                     .build();
 
-            System.out.println(">> " + method + " " + endpoint + " " + jsonBody);
+            System.out.println(">> " + method + " " + redirectedEndpoint + " Body: " +
+                    (jsonBody.length() > 100 ? jsonBody.substring(0, 100) + "..." : jsonBody));
 
             HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
 
@@ -50,7 +56,9 @@ public class MegaverseApiClient {
                     String newLocation = response.headers().firstValue("location")
                             .orElseThrow(() -> new MegaverseApiClientException(
                                     "HTTP 308 redirect response without Location header."));
-                    System.out.println("-- Redirecting to: " + newLocation);
+                    //Insert original URL as key for multiples redirects
+                    redirectCache.put(endpoint, newLocation);
+                    System.out.println("-- HTTP 308 Redirect from: " + endpoint + " to: " + newLocation);
                     return callWithRetries(method, newLocation, jsonBody, retriesLeft - 1);
                 }
                 case 429 -> { // Too Many Requests
@@ -62,6 +70,11 @@ public class MegaverseApiClient {
                 default -> throw new MegaverseApiClientException(
                         "HTTP Error: " + response.statusCode() + " - " + response.body());
             }
+        } catch (java.net.ConnectException | java.net.http.HttpTimeoutException e) {
+            System.out.println("-- Controlled exception. Retrying...");
+            //Redirect cache clean in case of some error
+            redirectCache.clear();
+            return callWithRetries(method, endpoint, jsonBody, retriesLeft - 1);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             throw new MegaverseApiClientException("Request interrupted", e);
