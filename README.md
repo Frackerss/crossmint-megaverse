@@ -81,6 +81,7 @@ This will delete all the celestial bodies from the galaxy. Be careful, it's a he
 
 - **Strategy**: Used for different astral bodies API request body construction.
 - **Decorator**: `MegaverseAsyncDecoratorApiClient` decorates the `MegaverseApiClient` to provide asynchronous behavior.
+- **Composite**: `AstralObjects` implement this pattern to display the requirement that `SOLoons` be adjacent to `POLYanets`.
 - **Abstract Factory**: Used for creating different types of celestial bodies based on the goal map.
 - **Redirect Cache**: Simple redirect cache to save requests with permanent redirects.
 - **Retry**: Simple retry implementation in API calls.
@@ -88,8 +89,10 @@ This will delete all the celestial bodies from the galaxy. Be careful, it's a he
 ## Performance Features
 
 - **Asynchronous API Calls**: The `MegaverseAsyncDecoratorApiClient` allows for non-blocking API requests. In theory, this should increase API operations performance; however, due to the number of `TooManyRequest` responses, a more thorough benchmark should be conducted.
-- **Galaxy Implementation**: The galaxy is implemented as a `Set` instead of other valid implementations like a `HashTable`. This choice is made because direct access by index is not needed, only add operations (O(1)) or unsorted traversal (O(n)). A `Set` consumes less memory compared to other data structures when direct indexing is not a requirement.
+- **Galaxy Implementation**: The galaxy is implemented as a `Map` instead of other valid implementations like a `Matrix`. This choice is made because direct access is not needed to look for adjacent coordinates, only add operations (O(1)), direct queries (O(1)), and travel through keys (O(n)) are used.
 - **Traces**: Still there to see easily the code workflow, they affect to the performance and should be handled properly with logs.
+- **Single Responsibility Principle**: Each class has a single responsibility, making it easier to maintain and optimize individual components.
+- **Code legibility**: Functional programming techniques and some other tricks could be used to reduce the number of code lines, however code legibility has been prioritized.
 
 ## Troubleshooting
 

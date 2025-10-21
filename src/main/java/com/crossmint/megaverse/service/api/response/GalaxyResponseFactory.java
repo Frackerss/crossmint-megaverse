@@ -5,7 +5,9 @@ import com.crossmint.megaverse.exception.MegaverseException;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 public class GalaxyResponseFactory {
 
@@ -21,8 +23,7 @@ public class GalaxyResponseFactory {
         int numRows = goalMap.size();
         int numCols = goalMap.get(0).size();
 
-        Galaxy galaxy = new Galaxy(new GalaxyCoordinate(numRows - 1, numCols - 1));
-
+        Set<AstralObject> astralObjectSet = new HashSet<>();
         for (int i = 0; i < numRows; i++) {
             for (int j = 0; j < numCols; j++) {
                 String objectType = goalMap.get(i).get(j);
@@ -30,10 +31,10 @@ public class GalaxyResponseFactory {
                     continue;
                 }
                 AstralObject astralObject = new AstralObjectResponseStrategy().toAstralObject(new GalaxyCoordinate(i, j), objectType);
-                galaxy.add(astralObject);
+                astralObjectSet.add(astralObject);
             }
         }
-        return galaxy;
+        return Galaxy.newInstance(new GalaxyCoordinate(numRows - 1, numCols - 1), astralObjectSet);
     }
 
     private static List<List<String>> goalResponseMap(final String response) {
